@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusTimer — Deep Work Zone Active</title>
+  <style>
+    :root {
+      --silver-100: #f8fafc;
+      --silver-200: #e2e8f0;
+      --silver-300: #cbd5e1;
+      --silver-400: #94a3b8;
+      --silver-500: #64748b;
+      --silver-bg: #1e1326;
+      --silver-card: #2d1c37;
+      --silver-border: rgba(226, 232, 240, 0.15);
+      
+      --bronze-glow: #d7a6e8;
+      --bronze-accent: #c58ad9;
+      --bronze-dark: #482253;
+      --bronze-light: #f1c8f6;
+      
+      --patina-teal: #ff6b35;
+      --patina-light: #ff875b;
+      --patina-dark: #382144;
+      --patina-border: rgba(255, 135, 91, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 20%, #172436 0%, #1e1326 70%, #080b11 100%);
+      color: var(--silver-100);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    /* Metallic subtle texture overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: 
+        radial-gradient(var(--silver-border) 1px, transparent 1px),
+        radial-gradient(rgba(197, 138, 217, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .container {
+      position: relative;
+      max-width: 620px;
+      width: 100%;
+      background: linear-gradient(165deg, rgba(20, 28, 43, 0.95) 0%, rgba(13, 18, 28, 0.98) 100%);
+      border: 1px solid var(--silver-border);
+      box-shadow: 
+        0 25px 60px -15px rgba(0, 0, 0, 0.8),
+        0 0 40px -10px rgba(255, 107, 53, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border-radius: 28px;
+      padding: 48px 40px;
+      text-align: center;
+      backdrop-filter: blur(16px);
+      animation: floatIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Top decorative metallic rivets */
+    .rivets {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .rivet {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e2e8f0 0%, #64748b 80%, #334155 100%);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.6), 0 1px 2px rgba(0,0,0,0.6);
+    }
+
+    .shield-badge {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 24px auto;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #c58ad9 0%, #482253 45%, #ff6b35 100%);
+      padding: 3px;
+      box-shadow: 
+        0 12px 28px rgba(197, 138, 217, 0.35),
+        0 0 25px rgba(255, 107, 53, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% {
+        box-shadow: 0 12px 28px rgba(197, 138, 217, 0.25), 0 0 20px rgba(255, 107, 53, 0.2);
+        transform: scale(1);
+      }
+      100% {
+        box-shadow: 0 16px 36px rgba(197, 138, 217, 0.45), 0 0 35px rgba(255, 135, 91, 0.45);
+        transform: scale(1.03);
+      }
+    }
+
+    .shield-inner {
+      width: 100%;
+      height: 100%;
+      background: #0f1624;
+      border-radius: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shield-inner svg {
+      width: 48px;
+      height: 48px;
+      color: #ff875b;
+      filter: drop-shadow(0 2px 8px rgba(255, 135, 91, 0.5));
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 107, 53, 0.15);
+      border: 1px solid var(--patina-border);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ff875b;
+      margin-bottom: 20px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff875b;
+      box-shadow: 0 0 8px #ff875b;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--silver-300) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      font-size: 15px;
+      color: var(--silver-400);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .bronze-quote {
+      position: relative;
+      background: rgba(26, 36, 52, 0.6);
+      border-left: 3px solid var(--bronze-accent);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 32px;
+      text-align: left;
+    }
+
+    .quote-text {
+      font-size: 13.5px;
+      font-style: italic;
+      color: var(--silver-200);
+      line-height: 1.5;
+    }
+
+    .quote-author {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--bronze-light);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .info-card {
+      background: rgba(15, 22, 34, 0.7);
+      border: 1px solid var(--silver-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: var(--silver-500);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .info-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--silver-200);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .val-highlight {
+      color: var(--bronze-light);
+    }
+
+    .btn-return {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #c58ad9 0%, #704080 50%, #ff6b35 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 14px 32px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(197, 138, 217, 0.35);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+    }
+
+    .btn-return:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(197, 138, 217, 0.5), 0 0 20px rgba(255, 107, 53, 0.3);
+    }
+
+    .btn-return:active {
+      transform: translateY(1px);
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-size: 11.5px;
+      color: var(--silver-500);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="rivets">
+      <div class="rivet"></div>
+      <div class="rivet"></div>
+      <div class="rivet"></div>
+      <div class="rivet"></div>
+    </div>
+
+    <!-- Shield Emblem -->
+    <div class="shield-badge">
+      <div class="shield-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Status pill -->
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      Web Enforcement Engine Active
+    </div>
+
+    <h1>Distraction Intercepted</h1>
+    <p class="tagline">
+      This domain is restricted by <strong>FocusTimer</strong> during your active Pomodoro session to preserve deep mental flow.
+    </p>
+
+    <!-- Bronze Quote -->
+    <div class="bronze-quote">
+      <div class="quote-text" id="quoteText">
+        "Mastery is not a function of genius or luck, but of intense focus applied to a dedicated field."
+      </div>
+      <div class="quote-author" id="quoteAuthor">— Robert Greene / Deep Work Philosophy</div>
+    </div>
+
+    <!-- Info Metrics -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-label">Current Goal</div>
+        <div class="info-val">
+          <span class="val-highlight">+10 Coins</span> on Completion
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">Enforcement Mode</div>
+        <div class="info-val" style="color: #ff875b;">
+          Zero Distraction Shield
+        </div>
+      </div>
+    </div>
+
+    <!-- Button back -->
+    <button id="returnButton" class="btn-return" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+      Return to Deep Focus Desk
+    </button>
+
+    <div class="footer-note">
+      FocusTimer • Orchid, Eggplant & Signal Orange • Keep your study streak alive!
+    </div>
+  </div>
+
+  <script src="blocked.js"></script>
+</body>
+</html>

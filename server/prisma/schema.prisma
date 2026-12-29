@@ -1,0 +1,83 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+model User {
+  id             String          @id @default(uuid())
+  name           String?
+  email          String?         @unique
+  age            Int?
+  studyField     String?
+  passwordHash   String?
+  googleId       String?         @unique
+  coins          Int             @default(160)
+  streak         Int             @default(0)
+  totalFocusMins Int             @default(325)
+  lastStudyAt    DateTime?
+  sessions       FocusSession[]
+  inventory      InventoryItem[]
+  blocklist      BlockList[]
+  authSessions   AuthSession[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model AuthSession {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model FocusSession {
+  id           String    @id @default(uuid())
+  durationMins Int       @default(25)
+  completed    Boolean   @default(true)
+  coinsEarned  Int       @default(0)
+  sessionType  String    @default("focus") // 'focus' | 'shortBreak' | 'longBreak'
+  abortReason  String?
+  startedAt    DateTime  @default(now())
+  completedAt  DateTime  @default(now())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model InventoryItem {
+  id          String   @id @default(uuid())
+  name        String
+  type        String   // 'LAMP' | 'PLANT' | 'MONITOR' | 'AUDIO' | 'CLOCK' | 'COFFEE' | 'CHAIR' | 'THEME'
+  price       Int
+  assetPath   String
+  category    String   @default("Hardware")
+  description String   @default("Premium developer workspace decor")
+  isUnlocked  Boolean  @default(false)
+  equipped    Boolean  @default(false)
+  posX        Int      @default(200)
+  posY        Int      @default(230)
+  gridX       Int      @default(0)
+  gridY       Int      @default(0)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model BlockList {
+  id        String   @id @default(uuid())
+  domainUrl String
+  category  String   @default("Social Media") // 'Social Media' | 'Streaming' | 'Gaming' | 'News' | 'Other'
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

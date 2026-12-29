@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FocusTimer — Distraction Shield</title>
+  <style>
+    :root {
+      --silver-100: #f8fafc;
+      --silver-200: #e2e8f0;
+      --silver-300: #cbd5e1;
+      --silver-400: #94a3b8;
+      --silver-500: #64748b;
+      --silver-bg: #1e1326;
+      --silver-card: #151d2c;
+      --silver-card-inner: #0f1624;
+      --silver-border: rgba(226, 232, 240, 0.15);
+
+      --bronze-accent: #c58ad9;
+      --bronze-glow: #d7a6e8;
+      --bronze-light: #f1c8f6;
+      --bronze-dark: #482253;
+
+      --patina-teal: #ff6b35;
+      --patina-light: #ff875b;
+      --patina-dark: #382144;
+      --patina-border: rgba(255, 135, 91, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 360px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(170deg, #24162d 0%, #1e1326 100%);
+      color: var(--silver-100);
+      margin: 0;
+      user-select: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--silver-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--bronze-accent) 0%, var(--patina-teal) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(197, 138, 217, 0.3);
+    }
+
+    .brand h2 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #ffffff 0%, var(--silver-300) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .edition-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--bronze-light);
+      background: rgba(197, 138, 217, 0.15);
+      border: 1px solid rgba(197, 138, 217, 0.4);
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-card {
+      background: var(--silver-card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--silver-border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .status-label {
+      color: var(--silver-400);
+      font-size: 11.5px;
+    }
+
+    .badge {
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .active {
+      background: rgba(255, 107, 53, 0.2);
+      color: #ff875b;
+      border: 1px solid var(--patina-border);
+      box-shadow: 0 0 10px rgba(255, 135, 91, 0.3);
+    }
+
+    .inactive {
+      background: rgba(100, 116, 139, 0.15);
+      color: var(--silver-400);
+      border: 1px solid rgba(100, 116, 139, 0.3);
+    }
+
+    .connected {
+      color: #ff875b;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .connected::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff875b;
+      box-shadow: 0 0 6px #ff875b;
+    }
+
+    .disconnected {
+      color: #f87171;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .disconnected::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f87171;
+    }
+
+    .btn-toggle-shield {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(197, 138, 217, 0.5);
+      background: linear-gradient(135deg, rgba(197, 138, 217, 0.25) 0%, rgba(255, 107, 53, 0.25) 100%);
+      color: var(--silver-100);
+      transition: all 0.2s;
+    }
+
+    .btn-toggle-shield:hover {
+      background: linear-gradient(135deg, rgba(197, 138, 217, 0.4) 0%, rgba(255, 107, 53, 0.4) 100%);
+      box-shadow: 0 2px 8px rgba(197, 138, 217, 0.3);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin: 14px 0 8px;
+      color: var(--silver-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .site-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .site-form input {
+      min-width: 0;
+      flex: 1;
+      padding: 8px 10px;
+      color: var(--silver-100);
+      background: var(--silver-card-inner);
+      border: 1px solid var(--silver-border);
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .site-form input:focus {
+      border-color: var(--patina-light);
+      box-shadow: 0 0 0 2px rgba(255, 135, 91, 0.2);
+    }
+
+    .site-form button {
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--bronze-accent) 0%, #704080 100%);
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(197, 138, 217, 0.3);
+      transition: transform 0.15s;
+    }
+
+    .site-form button:hover {
+      transform: translateY(-1px);
+    }
+
+    .site-list {
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 0;
+      margin: 0 0 10px;
+      list-style: none;
+      background: var(--silver-card-inner);
+      border: 1px solid var(--silver-border);
+      border-radius: 10px;
+    }
+
+    .site-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.07);
+      font-size: 12px;
+    }
+
+    .site-list li:last-child {
+      border-bottom: none;
+    }
+
+    .site-name {
+      font-weight: 600;
+      color: var(--silver-200);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .site-actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 5px;
+    }
+
+    .notify-site {
+      color: #99f6e4;
+      background: rgba(255, 107, 53, 0.25);
+      border: 1px solid rgba(255, 107, 53, 0.4);
+      border-radius: 5px;
+      padding: 3px 6px;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .notify-site:disabled {
+      color: #ff875b;
+      background: rgba(255, 107, 53, 0.15);
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .remove-site {
+      padding: 3px 7px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      border-radius: 5px;
+      font-size: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .remove-site:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .error {
+      min-height: 14px;
+      margin: 4px 0 8px;
+      color: #fca5a5;
+      font-size: 11px;
+    }
+
+    .hint {
+      margin: 4px 0 8px;
+      color: var(--silver-500);
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+
+    .sync-btn {
+      background: none;
+      border: 1px solid var(--silver-border);
+      color: var(--silver-400);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .sync-btn:hover {
+      color: var(--silver-200);
+      border-color: var(--patina-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">F</div>
+      <div>
+        <h2>FocusTimer</h2>
+      </div>
+    </div>
+    <span class="edition-tag">Orchid • Eggplant</span>
+  </div>
+
+  <div class="status-card">
+    <div class="status-item">
+      <span class="status-label">Backend Sync:</span>
+      <span id="wsStatus" class="disconnected">Offline</span>
+    </div>
+    <div class="status-item">
+      <span class="status-label">Web Blocker:</span>
+      <span id="blockStatus" class="badge inactive">STANDBY</span>
+    </div>
+    <button id="toggleShieldBtn" class="btn-toggle-shield" type="button">
+      Toggle Focus Blocker
+    </button>
+  </div>
+
+  <div class="section-title">
+    <span>Blocked Domains</span>
+    <button id="syncServerBtn" class="sync-btn" type="button" title="Sync from desktop server">
+      ↻ Sync Desktop
+    </button>
+  </div>
+
+  <form id="siteForm" class="site-form">
+    <input id="siteInput" type="text" placeholder="e.g. reddit.com" aria-label="Website domain" required>
+    <button type="submit">Add</button>
+  </form>
+  <p class="hint">Blocks navigation during focus sessions. Notification blocking works independently after you grant site access.</p>
+  <p id="message" class="error" role="status" aria-live="polite"></p>
+  <ul id="siteList" class="site-list" aria-label="Blocked websites"></ul>
+
+  <script src="popup.js"></script>
+</body>
+</html>
